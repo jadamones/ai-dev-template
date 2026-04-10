@@ -20,7 +20,7 @@ This file is the entry point for agent context. It stays short and points to foc
 | `AGENTS.md` | Agent context entry point (this file) |
 | `agents/overview.md` | Project goal, scope, and key paths |
 | `agents/environment.md` | Dev environment setup, auth, and tooling |
-| `agents/iuvo.md` | Iuvonauts organization conventions |
+| `agents/iuvo.md` | iuvo organization conventions |
 | `agents/conventions.md` | Project-level code and documentation norms |
 | `agents/status.md` | Current project state and blockers |
 | `agents/outstanding.md` | Backlog and open questions |

@@ -1,4 +1,4 @@
-# Iuvo Conventions
+# iuvo Conventions
 
 These are organization-level conventions for iuvo. They take precedence over project-level conventions when there is a conflict.
 
@@ -10,6 +10,10 @@ These are organization-level conventions for iuvo. They take precedence over pro
 - Use conventional commits (e.g., `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`).
 - Commit between major changes. Do not let multiple unrelated changes accumulate in a single commit.
 
+## Naming
+
+- Always write "iuvo" in lowercase. Never capitalize it as "Iuvo" or "IUVO".
+
 ## Code & Documentation
 
 - Favor small, readable changes with clear intent.
@@ -17,6 +21,10 @@ These are organization-level conventions for iuvo. They take precedence over pro
 - Keep documentation concise and skimmable.
 - Use documentation lookup tools for library/API questions rather than relying on training data.
 - Use static analysis tools when available and summarize actionable findings.
+
+## Skills
+
+- Check the `iuvonauts/skills` repo for existing org-level skills before creating new ones.
 
 ## Versioning
 
