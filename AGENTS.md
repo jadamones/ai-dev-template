@@ -1,31 +1,38 @@
 # Agent Working Notes
 
-_Last updated: 2026-02-11_
+This is a template repo for AI-assisted development. It scaffolds a workspace structure, agent documentation, and optional devcontainer support so users can start building with coding agents quickly.
 
-This file is a lightweight index of the repo context, current priorities, and working agreements. Keep it short, update the date when material changes, and move details into the linked pages.
+This file is the entry point for agent context. It stays short and points to focused sub-documents under `agents/`. As the project grows, add detail to those files rather than expanding this one.
 
-## How To Use
-- Read `.agents/overview.md` to understand the goal, scope, and layout.
-- Check `.agents/status.md` for current state and any blockers.
-- Review `.agents/outstanding.md` for the backlog and open questions.
-- Follow `.agents/conventions.md` for project norms.
-- Update `.agents/environment.md` when devcontainer or tooling changes.
+## About This Template
 
-## Environment Notes
-- For API or library questions, consult up-to-date documentation tools before answering.
-- For security analysis, favor static analysis tools when present and summarize actionable findings.
-- Inside the devcontainer, use `GH_TOKEN` and `/home/codespace/.netrc` for GitHub auth. `/home/codespace/.netrc` is generated on container start from `GH_TOKEN`.
-- Use `GH_TOKEN` for GitHub API/CLI auth flows (for example `gh auth token`-style env usage or direct API calls).
-- Use `/home/codespace/.netrc` for typical git-over-HTTPS auth (clone/fetch/push) inside the devcontainer.
-- Docker is available inside the devcontainer for running code/test environments.
-- `HOST_WORKSPACE` is set to the host path of the repo for docker-outside-docker bind mounts.
-- The production codebase should live in `src/` as its own repo; this repo only provisions the development environment.
-- Codex session logs are written under `.codex/sessions/`. This template keeps the folder empty; commit sessions in your derived repo only if user wants to preserve conversations.
-- Project-local agent skills live under `.codex/skills/`.
+- This repo is the **development environment**, not the application. Production code belongs in `src/`.
+- The default workflow is direct local use on WSL, Linux, or macOS.
+- An optional devcontainer is available under `.devcontainer/` for containerized development.
+- Host-level bootstrap (installing tools, configuring shells) is outside this repo's scope.
+- For library or API questions, consult up-to-date documentation tools rather than relying on training data.
+- Organization conventions in `agents/iuvo.md` take precedence over project-level conventions.
 
-## Quick Map
-- [.agents/overview.md](.agents/overview.md)
-- [.agents/environment.md](.agents/environment.md)
-- [.agents/status.md](.agents/status.md)
-- [.agents/outstanding.md](.agents/outstanding.md)
-- [.agents/conventions.md](.agents/conventions.md)
+## Repo Structure
+
+| Path | Purpose |
+|---|---|
+| `AGENTS.md` | Agent context entry point (this file) |
+| `agents/overview.md` | Project goal, scope, and key paths |
+| `agents/environment.md` | Dev environment setup, auth, and tooling |
+| `agents/iuvo.md` | Iuvonauts organization conventions |
+| `agents/conventions.md` | Project-level code and documentation norms |
+| `agents/status.md` | Current project state and blockers |
+| `agents/outstanding.md` | Backlog and open questions |
+| `agents/skills/` | Repo-managed agent skills |
+| `agents/scripts/` | Shared automation scripts |
+| `src/` | Production application code |
+| `.devcontainer/` | Optional containerized dev environment |
+
+## Skills Setup
+
+Repo-managed skills in `agents/skills/` need to be symlinked into each tool's home directory. The devcontainer does this automatically on attach. For local development, run:
+
+```bash
+bash agents/scripts/symlink-skills.sh
+```

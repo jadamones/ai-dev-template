@@ -1,26 +1,27 @@
 {
   "name": "${localWorkspaceFolderBasename}",
-  "image": "mcr.microsoft.com/devcontainers/universal:linux",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
+    "ghcr.io/jsburckhardt/devcontainer-features/codex:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
   "customizations": {
     "vscode": {
       "extensions": [
-        "openai.chatgpt"
+        "openai.chatgpt",
+        "anthropic.claude-code"
       ]
     }
   },
-  "runArgs": [
-    "--env-file",
-    "${localEnv:HOME}/code/devcontainer.env"
-  ],
+  "remoteUser": "vscode",
   "containerEnv": {
       "HOST_WORKSPACE": "${localWorkspaceFolder}"
   },
   "mounts": [
-    "source=${localEnv:HOME}/.codex,target=/home/codespace/.codex,type=bind",
-    "source=${localWorkspaceFolder}/.codex/sessions,target=/home/codespace/.codex/sessions,type=bind"
+    "source=${localEnv:HOME}/.codex,target=/home/vscode/.codex,type=bind",
+    "source=${localWorkspaceFolder}/.devcontainer/.codex/sessions,target=/home/vscode/.codex/sessions,type=bind",
+    "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind"
   ],
-  "postStartCommand": "bash .devcontainer/sync-netrc.sh"
+  "postAttachCommand": "bash .devcontainer/post-attach.sh"
 }
