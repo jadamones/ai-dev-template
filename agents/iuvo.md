@@ -62,6 +62,14 @@ SECURITY_TOOLS_SKIP_PRECOMMIT=1 git commit -m "..."
 
 This bypass requires explicit authorization from the user in the **current** conversation. Authorization does not carry forward across sessions or across repos. Document the reason in the commit message.
 
+### Patterns conformance is enforced, not asserted
+
+The pre-commit hook includes the [`patterns-conformance-review`](https://github.com/iuvonauts/skills/tree/main/skills/patterns-conformance-review) skill as a mandatory gate. For every file in the target repo that carries a `<!-- @canonical PAT-* -->` header, the skill builds a per-file review pack and the parent agent dispatches a focused sub-agent that compares the file against the Context7 doc for the pattern. The sub-agent returns one of three strict JSON shapes (`conforms` / `diff` / `needs_human`). Any returned diff is applied in a temp commit, the full security suite re-runs, and the diff is reverted on regression.
+
+**Strict no-test policy:** a file with required test coverage (`.js`, `.ts`, `.py`, `.go`, `.sh`, shebang-detected, etc.) that has no tests **cannot be refactored**. The finding becomes "add tests for `<file>` before commit." This is the only honest way to refactor without destroying functionality — there is no behavioral safety net without tests.
+
+**No bypass flag.** Unlike other steps, `patterns-conformance` has no `SECURITY_TOOLS_SKIP_*` env var. The escape hatches are the sub-agent's `needs_human` reply (recorded in the audit trail) and the no-tests refusal (which forces tests to grow first). This is intentional: a bypass would let "tagged but not conformant" code land, which is exactly the weakness this gate exists to close.
+
 ### Secrets required
 
 - `CONTEXT7_API_KEY` — canonical patterns intake (first-time scan / pattern refresh).
