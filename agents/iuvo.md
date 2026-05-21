@@ -66,9 +66,17 @@ This bypass requires explicit authorization from the user in the **current** con
 
 The pre-commit hook includes the [`patterns-conformance-review`](https://github.com/iuvonauts/skills/tree/main/skills/patterns-conformance-review) skill as a mandatory gate. For every file in the target repo that carries a `<!-- @canonical PAT-* -->` header, the skill builds a per-file review pack and the parent agent dispatches a focused sub-agent that compares the file against the Context7 doc for the pattern. The sub-agent returns one of three strict JSON shapes (`conforms` / `diff` / `needs_human`). Any returned diff is applied in a temp commit, the full security suite re-runs, and the diff is reverted on regression.
 
-**Strict no-test policy:** a file with required test coverage (`.js`, `.ts`, `.py`, `.go`, `.sh`, shebang-detected, etc.) that has no tests **cannot be refactored**. The finding becomes "add tests for `<file>` before commit." This is the only honest way to refactor without destroying functionality — there is no behavioral safety net without tests.
+**Risk-based test prerequisite.** The sub-agent classifies each returned `diff` as `low` / `medium` / `high` risk:
 
-**No bypass flag.** Unlike other steps, `patterns-conformance` has no `SECURITY_TOOLS_SKIP_*` env var. The escape hatches are the sub-agent's `needs_human` reply (recorded in the audit trail) and the no-tests refusal (which forces tests to grow first). This is intentional: a bypass would let "tagged but not conformant" code land, which is exactly the weakness this gate exists to close.
+- `low` — mechanical hardening (pin a tag to a SHA, add `set -euo pipefail`, switch hash algo, escape input). Applied without a test prerequisite.
+- `medium` — small isolated behavior shift. Applied; an advisory finding is recorded if the file has no tests.
+- `high` — substantial rewrite, signature change, or >30% body change. Requires existing test coverage on the file. If no tests exist, the refactor is refused and the finding becomes "add tests for `<file>` before commit."
+
+Newly-added files (`git diff --cached --diff-filter=A`) skip the test prerequisite at any risk level — there's no existing behavior to preserve.
+
+**Batch-end verification.** Diffs are applied as a batch (one commit per file); the full security-scan re-runs ONCE at the end of the batch; offending commits are reverted (`git revert`) if any gate regresses. Per-diff suite re-runs do not scale.
+
+**No bypass flag.** Unlike other steps, `patterns-conformance` has no `SECURITY_TOOLS_SKIP_*` env var. The escape hatches are the sub-agent's `needs_human` reply (recorded in the audit trail) and the high-risk-no-tests refusal (which forces tests to grow first for substantive refactors). This is intentional: a bypass would let "tagged but not conformant" code land, which is exactly the weakness this gate exists to close.
 
 ### Secrets required
 
