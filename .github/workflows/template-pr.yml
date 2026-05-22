@@ -1,0 +1,55 @@
+# @canonical PAT-SEC-BASE, PAT-STACK-GITHUB_ACTIONS
+# PR gate for ai-dev-template. The template is documentation + scaffolding;
+# the highest risk is a real credential accidentally landing in an example
+# or placeholder file. Gitleaks covers that case. Semgrep is run as a light
+# SAST check on any code that does land in the template (e.g., scripts/).
+name: Template PR Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-pr-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks (secrets scan)
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/repo" \
+            -w /repo \
+            zricethezav/gitleaks:v8.18.4 \
+            detect --no-banner --redact --source=/repo
+
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+
+      - name: Semgrep
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -w /src \
+            -e SEMGREP_APP_TOKEN \
+            returntocorp/semgrep:1.146.0 \
+            semgrep ci --code
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+          SEMGREP_REPO_NAME: iuvonauts/ai-dev-template
