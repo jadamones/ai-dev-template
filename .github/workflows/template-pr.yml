@@ -1,8 +1,5 @@
 # @canonical PAT-SEC-BASE, PAT-STACK-GITHUB_ACTIONS
-# PR gate for ai-dev-template. The template is documentation + scaffolding;
-# the highest risk is a real credential accidentally landing in an example
-# or placeholder file. Gitleaks covers that case. Semgrep is run as a light
-# SAST check on any code that does land in the template (e.g., scripts/).
+# PR gate for ai-dev-template. Secrets via Azure Key Vault + OIDC.
 name: Template PR Gate
 
 on:
@@ -12,19 +9,35 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: template-pr-${{ github.head_ref }}
   cancel-in-progress: true
 
 jobs:
-  gitleaks:
+  scan:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0
+
+      - name: Azure login (OIDC, no stored credential)
+        uses: azure/login@a65d910e8af9d10da9efa1c11e0d2b97b6c5a52a # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Fetch SEMGREP_APP_TOKEN from Key Vault
+        run: |
+          set -euo pipefail
+          SEMGREP_APP_TOKEN="$(az keyvault secret show --vault-name rg-security-tools --name SEMGREP-APP-TOKEN --query value -o tsv)"
+          echo "::add-mask::${SEMGREP_APP_TOKEN}"
+          echo "SEMGREP_APP_TOKEN=${SEMGREP_APP_TOKEN}" >> "$GITHUB_ENV"
+          echo "SEMGREP_REPO_NAME=iuvonauts/ai-dev-template" >> "$GITHUB_ENV"
 
       - name: Gitleaks (secrets scan)
         run: |
@@ -34,22 +47,12 @@ jobs:
             zricethezav/gitleaks:v8.18.4 \
             detect --no-banner --redact --source=/repo
 
-  semgrep:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          fetch-depth: 0
-
       - name: Semgrep
         run: |
           docker run --rm \
             -v "${GITHUB_WORKSPACE}:/src" \
             -w /src \
             -e SEMGREP_APP_TOKEN \
+            -e SEMGREP_REPO_NAME \
             returntocorp/semgrep:1.146.0 \
             semgrep ci --code
-        env:
-          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
-          SEMGREP_REPO_NAME: iuvonauts/ai-dev-template
