@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# Repo root is two levels up from this script (agents/scripts/ -> repo root).
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 REPO_SKILLS_DIR="${ROOT}/agents/skills"
 
 SKILL_TARGETS=(
