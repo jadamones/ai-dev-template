@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/agents/scripts/status-banner.sh\""
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c \"echo 'Reminder: context is about to be compacted. If any workstream state changed this session, reconcile agents/status.md (run /status) so the next context has accurate next-actions.'\""
+          }
+        ]
+      }
+    ]
+  }
+}

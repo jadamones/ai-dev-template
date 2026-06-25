@@ -22,12 +22,21 @@ This file is the entry point for agent context. It stays short and points to foc
 | `agents/environment.md` | Dev environment setup, auth, and tooling |
 | `agents/iuvo.md` | iuvo organization conventions |
 | `agents/conventions.md` | Project-level code and documentation norms |
-| `agents/status.md` | Current project state and blockers |
+| `agents/workflow.md` | Delivery loop, status tracking, and handoffs |
+| `agents/status.md` | Work tracker / control tower (drives the SessionStart banner) |
 | `agents/outstanding.md` | Backlog and open questions |
 | `agents/skills/` | Repo-managed agent skills |
 | `agents/scripts/` | Shared automation scripts |
+| `.claude/` | Claude Code settings (hooks) and slash commands |
 | `src/` | Production application code |
 | `.devcontainer/` | Optional containerized dev environment |
+
+## Workflow & Status
+
+Non-trivial work follows a **plan → blueprint → adversarial review → code** loop, and
+in-flight state is tracked in [`agents/status.md`](agents/status.md) — whose DO NEXT
+block is surfaced into every fresh session by a `SessionStart` hook in
+`.claude/settings.json`. See [`agents/workflow.md`](agents/workflow.md).
 
 ## Skills Setup
 
@@ -36,3 +45,9 @@ Repo-managed skills in `agents/skills/` need to be symlinked into each tool's ho
 ```bash
 bash agents/scripts/symlink-skills.sh
 ```
+
+Org-level skills — including `plan-blueprint-workflow`, `review-plan`, `codex-review`,
+and `handoff` (referenced in [`agents/workflow.md`](agents/workflow.md)) — live in the
+[`iuvonauts/skills`](https://github.com/iuvonauts/skills) catalog. Check there before
+writing a new skill; see [`agents/workflow.md`](agents/workflow.md#bringing-in-org-skills)
+for how to pull one into a project.
